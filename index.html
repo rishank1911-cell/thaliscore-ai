@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ThaliScore AI — Instant Indian Meal Scanner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #07090F;
+      color: #F8FAFC;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass {
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    @keyframes scanLaser {
+      0% { top: 4%; opacity: 0.85; }
+      50% { top: 92%; opacity: 1; }
+      100% { top: 4%; opacity: 0.85; }
+    }
+    .laser-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #10B981, #34D399, #10B981, transparent);
+      box-shadow: 0 0 18px 4px rgba(16, 185, 129, 0.75);
+      animation: scanLaser 1.6s ease-in-out infinite;
+    }
+    .roast-laser {
+      background: linear-gradient(90deg, transparent, #F97316, #EF4444, #F97316, transparent);
+      box-shadow: 0 0 18px 4px rgba(249, 115, 22, 0.8);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-emerald-500/30">
+
+  <!-- 15s Reel Demo Top Banner (Hidden unless active) -->
+  <div id="reelDemoBar" class="hidden fixed top-0 left-0 right-0 z-50 bg-black/90 border-b border-emerald-500/40 px-4 py-2.5">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0"></span>
+        <span id="reelStageText" class="text-xs font-semibold text-emerald-300 truncate">Reel Demo: Loading meal...</span>
+      </div>
+      <button onclick="stopReelDemo()" class="text-xs px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white shrink-0">
+        Stop
+      </button>
+    </div>
+    <div class="max-w-md mx-auto mt-2 h-1 bg-white/10 rounded-full overflow-hidden">
+      <div id="reelProgress" class="h-full bg-gradient-to-r from-emerald-400 to-orange-500 w-0 transition-all duration-300"></div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-md mx-auto px-4 pt-5">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-lg font-black text-black">
+          T
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight leading-none">
+            ThaliScore <span class="text-emerald-400">AI</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 mt-0.5">Instant Indian Meal Scanner</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="quotaBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+          5/5 scans
+        </span>
+        <button onclick="startReelDemo()" title="1-Tap 15s Reel Demo Mode" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-gradient-to-r from-orange-500 to-pink-600 text-white shadow-md hover:opacity-90 active:scale-95 transition">
+          🎬 15s Demo
+        </button>
+      </div>
+    </header>
+
+    <!-- Quota Alert Banner -->
+    <div id="quotaAlert" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-start justify-between gap-3">
+      <div>
+        <p class="font-bold text-amber-300">Daily Scan Limit Reached</p>
+        <p id="quotaAlertMsg" class="mt-0.5 text-amber-200/80">You've used today's free scans. Try the Sample Plates below or join Pro for unlimited scans!</p>
+      </div>
+      <a href="#waitlistSection" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-400 text-black font-bold text-[11px]">
+        Join Pro
+      </a>
+    </div>
+
+    <!-- Mode Switcher (Coach vs Hinglish Roast) -->
+    <div class="glass p-1.5 rounded-2xl grid grid-cols-2 gap-1.5 mb-4">
+      <button id="btnCoach" onclick="setMode('coach')" class="py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-emerald-500 text-black shadow-lg shadow-emerald-500/20">
+        🥗 Coach Mode
+      </button>
+      <button id="btnRoast" onclick="setMode('roast')" class="py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-300 hover:bg-white/5">
+        🔥 Hinglish Roast
+      </button>
+    </div>
+
+    <!-- Upload / Scanner Card -->
+    <section class="glass rounded-3xl p-4 mb-5">
+      <div id="previewBox" onclick="document.getElementById('fileInput').click()" class="relative w-full aspect-[4/3] rounded-2xl border-2 border-dashed border-slate-700 hover:border-emerald-500/60 bg-slate-900/60 overflow-hidden flex flex-col items-center justify-center cursor-pointer transition">
+        
+        <!-- Empty State -->
+        <div id="uploadPlaceholder" class="text-center p-5">
+          <div class="w-12 h-12 mx-auto mb-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-2xl">
+            📸
+          </div>
+          <p class="text-sm font-bold text-white">Snap or Upload Your Thali</p>
+          <p class="text-xs text-slate-400 mt-1">Roti, Dal, Biryani, Chole Bhature — anything desi</p>
+        </div>
+
+        <!-- Preview Image -->
+        <img id="mealPreview" class="hidden w-full h-full object-cover" alt="Meal preview" />
+
+        <!-- Scanning Laser Overlay -->
+        <div id="scanOverlay" class="hidden absolute inset-0 bg-black/55 flex flex-col items-center justify-center">
+          <div id="laserBar" class="laser-line"></div>
+          <div class="px-4 py-2 rounded-full bg-black/75 border border-white/15 backdrop-blur text-xs font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span id="scanStatusText">Scanning desi macros...</span>
+          </div>
+        </div>
+      </div>
+
+      <input id="fileInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+
+      <!-- Primary Scan Button -->
+      <button id="scanBtn" onclick="analyzeUploadedMeal()" disabled class="mt-3.5 w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-teal-500 text-black shadow-lg shadow-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.99] transition">
+        ⚡ Scan My Thali
+      </button>
+
+      <!-- Sample Plates (Zero-Quota Instant Demos) -->
+      <div class="mt-4 pt-3.5 border-t border-white/5">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Or try an instant demo plate:</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="loadSampleMeal('chole')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-left transition active:scale-95">
+            <div class="text-base">🫓</div>
+            <div class="text-[11px] font-bold text-white mt-0.5 leading-tight">Chole Bhature</div>
+            <div class="text-[10px] text-orange-400">Street Bomb</div>
+          </button>
+          <button onclick="loadSampleMeal('ghar')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-left transition active:scale-95">
+            <div class="text-base">🍛</div>
+            <div class="text-[11px] font-bold text-white mt-0.5 leading-tight">Ghar Ki Thali</div>
+            <div class="text-[10px] text-amber-300">Everyday</div>
+          </button>
+          <button onclick="loadSampleMeal('paneer')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-left transition active:scale-95">
+            <div class="text-base">🥗</div>
+            <div class="text-[11px] font-bold text-white mt-0.5 leading-tight">Paneer Bowl</div>
+            <div class="text-[10px] text-emerald-400">High Protein</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="hidden space-y-4 mb-8">
+
+      <!-- Score & Verdict Card -->
+      <div class="glass rounded-3xl p-5 relative overflow-hidden">
+        <div class="flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <span id="resModeTag" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-1.5">
+              COACH MODE
+            </span>
+            <h2 id="resMealName" class="text-xl font-black text-white leading-tight truncate">Ghar Ki Thali</h2>
+            <p id="resHeadline" class="text-xs font-semibold text-slate-300 mt-1">Solid base, needs more protein!</p>
+          </div>
+
+          <!-- Circular Score Ring -->
+          <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+            <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="34" stroke="rgba(255,255,255,0.08)" stroke-width="7" fill="none" />
+              <circle id="scoreRing" cx="40" cy="40" r="34" stroke="#10B981" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6" class="transition-all duration-1000 ease-out" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="resScore" class="text-2xl font-black leading-none">0</span>
+              <span id="resGrade" class="text-[10px] font-extrabold text-emerald-400 mt-0.5">A</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verdict Box -->
+        <div id="verdictBox" class="mt-4 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs leading-relaxed text-slate-200">
+        </div>
+
+        <!-- Macro Split Bar & Tiles -->
+        <div class="mt-4">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 mb-1.5">
+            <span>MACRO SPLIT</span>
+            <span id="resCalories" class="text-white font-extrabold">0 kcal</span>
+          </div>
+          <div class="h-2.5 w-full rounded-full overflow-hidden flex bg-slate-800">
+            <div id="barProtein" class="bg-emerald-400 h-full transition-all duration-700" style="width: 33%"></div>
+            <div id="barCarbs" class="bg-sky-400 h-full transition-all duration-700" style="width: 34%"></div>
+            <div id="barFat" class="bg-amber-400 h-full transition-all duration-700" style="width: 33%"></div>
+          </div>
+          <div class="grid grid-cols-4 gap-2 mt-3">
+            <div class="p-2.5 rounded-xl bg-slate-900/70 border border-white/5 text-center">
+              <div class="text-[10px] font-semibold text-emerald-400">Protein</div>
+              <div id="resProtein" class="text-sm font-black mt-0.5">0g</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/70 border border-white/5 text-center">
+              <div class="text-[10px] font-semibold text-sky-400">Carbs</div>
+              <div id="resCarbs" class="text-sm font-black mt-0.5">0g</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/70 border border-white/5 text-center">
+              <div class="text-[10px] font-semibold text-amber-400">Fat</div>
+              <div id="resFat" class="text-sm font-black mt-0.5">0g</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/70 border border-white/5 text-center">
+              <div class="text-[10px] font-semibold text-purple-400">Fiber</div>
+              <div id="resFiber" class="text-sm font-black mt-0.5">0g</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detected Items -->
+        <div class="mt-4">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Detected on Plate</p>
+          <div id="resItems" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Desi Upgrade Swaps -->
+        <div class="mt-4">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Desi Upgrade Swaps</p>
+          <ul id="resSwaps" class="space-y-1.5 text-xs text-slate-200"></ul>
+        </div>
+
+        <!-- Export 1080x1350 Story Card Button -->
+        <button onclick="openStoryCardModal()" class="mt-5 w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-fuchsia-500 via-pink-500 to-orange-500 text-white shadow-lg shadow-pink-500/25 active:scale-[0.99] transition flex items-center justify-center gap-2">
+          📲 Export 1080×1350 Instagram Card
+        </button>
+      </div>
+    </section>
+
+    <!-- Netlify Forms Waitlist Section -->
+    <section id="waitlistSection" class="glass rounded-3xl p-5">
+      <div class="flex items-center gap-2 mb-1">
+        <span class="text-base">🚀</span>
+        <h3 class="text-sm font-extrabold text-white">Join ThaliScore Pro Waitlist</h3>
+      </div>
+      <p class="text-xs text-slate-400 mb-3.5">Unlimited scans, WhatsApp meal tracking & weekly desi diet reports.</p>
+
+      <form id="waitlistForm" name="waitlist" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="space-y-2.5">
+        <input type="hidden" name="form-name" value="waitlist" />
+        <p class="hidden"><label>Ignore: <input name="bot-field" /></label></p>
+        <input type="email" name="email" required placeholder="Enter your email address" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-white text-black font-extrabold text-xs hover:bg-slate-200 active:scale-[0.99] transition">
+          Get Early Access
+        </button>
+      </form>
+      <p id="waitlistSuccess" class="hidden mt-3 text-xs font-semibold text-emerald-400 text-center">
+        ✅ You're on the Pro waitlist! We'll notify you soon.
+      </p>
+    </section>
+
+    <footer class="text-center text-[11px] text-slate-500 mt-6">
+      ThaliScore AI • Nutritional estimates are AI-generated for guidance.
+    </footer>
+  </div>
+
+  <!-- 1080x1350 Story Card Modal -->
+  <div id="storyModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-4 max-w-sm w-full">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-extrabold text-white">Instagram Card (1080×1350)</h3>
+        <button onclick="closeStoryCardModal()" class="w-7 h-7 rounded-full bg-white/10 text-xs font-bold">✕</button>
+      </div>
+      <div class="rounded-2xl overflow-hidden border border-white/10 bg-black">
+        <img id="storyCardPreview" class="w-full h-auto block" alt="Generated Instagram Score Card" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 mt-3.5">
+        <button onclick="downloadStoryCard()" class="py-3 rounded-xl bg-emerald-400 text-black font-extrabold text-xs">
+          ⬇️ Download PNG
+        </button>
+        <button onclick="closeStoryCardModal()" class="py-3 rounded-xl bg-white/10 text-white font-bold text-xs">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Canvas for 1080x1350 Card Export & Image Compression -->
+  <canvas id="cardCanvas" width="1080" height="1350" class="hidden"></canvas>
+
+  <script>
+    // ================= STATE & CONFIG =================
+    const DAILY_FREE_LIMIT = 5;
+    let currentMode = "coach"; // "coach" | "roast"
+    let uploadedImageBase64 = null;
+    let uploadedImageDataUrl = null;
+    let lastResult = null;
+    let lastSampleKey = null;
+    let reelTimers = [];
+
+    // Built-in Sample Meals (Coach + Hinglish Roast versions)
+    const SAMPLE_MEALS = {
+      chole: {
+        themeColor: "#F97316",
+        emoji: "🫓",
+        bgGrad: ["#431407", "#9A3412", "#0F172A"],
+        coach: {
+          isFood: true,
+          mealName: "Delhi Chole Bhature",
+          score: 38,
+          grade: "D",
+          headline: "Delicious cheat meal, heavy on refined carbs & oil",
+          verdict: "Deep-fried maida bhature plus rich gravy pack nearly 900+ kcal with high saturated fat. Great once in a while, just balance the rest of your day with lean protein and fiber.",
+          macros: { calories: 890, protein: 19, carbs: 112, fat: 39, fiber: 8 },
+          items: ["2 Fried Bhature (maida)", "1.5 Katori Punjabi Chole", "Pickled Onion & Green Chilli", "Achar"],
+          swaps: [
+            "Share 1 bhatura and double the chole for extra protein",
+            "Pair with plain chaas (buttermilk) instead of sweet lassi",
+            "Take a 20-minute post-meal walk to blunt the glucose spike"
+          ]
+        },
+        roast: {
+          isFood: true,
+          mealName: "Delhi Chole Bhature",
+          score: 38,
+          grade: "D",
+          headline: "Bhai gym trainer dekhega toh ro padega 💀",
+          verdict: "2 maida ke gubbare aur itna tel ki America invade kar de! Taste 10/10 hai par protein dhoondhne ke liye microscope chahiye. Aaj ka cardio double kar lena boss.",
+          macros: { calories: 890, protein: 19, carbs: 112, fat: 39, fiber: 8 },
+          items: ["2 Fried Bhature (maida)", "1.5 Katori Punjabi Chole", "Pickled Onion & Green Chilli", "Achar"],
+          swaps: [
+            "1 bhatura kam kar, chole extra lele bhai",
+            "Sweet lassi skip karke namkeen chaas pee",
+            "Khaane ke baad seedha 20 min walk — neend ko bolo tata"
+          ]
+        }
+      },
+      ghar: {
+        themeColor: "#F59E0B",
+        emoji: "🍛",
+        bgGrad: ["#451A03", "#78350F", "#0F172A"],
+        coach: {
+          isFood: true,
+          mealName: "Ghar Ki Dal-Roti Thali",
+          score: 76,
+          grade: "B+",
+          headline: "Wholesome home meal — just boost the protein",
+          verdict: "Clean home-cooked ingredients with good fiber from whole wheat roti and dal. Slightly carb-dominant, so adding paneer, eggs, or curd will make it a 90+ plate.",
+          macros: { calories: 610, protein: 20, carbs: 86, fat: 18, fiber: 11 },
+          items: ["2 Phulka Roti (light ghee)", "1 Katori Dal Tadka", "Aloo Gobhi Sabzi", "1 Small Bowl Steamed Rice"],
+          swaps: [
+            "Add 100g grilled paneer or 1 bowl thick curd (dahi)",
+            "Swap half the rice for cucumber-tomato kachumber salad",
+            "Keep ghee to 1 teaspoon total on rotis"
+          ]
+        },
+        roast: {
+          isFood: true,
+          mealName: "Ghar Ki Dal-Roti Thali",
+          score: 76,
+          grade: "B+",
+          headline: "Mummy approved hai, par protein kidhar hai? 👀",
+          verdict: "Seedha-saadha sanskari khana hai, zero junk! Bas roti + chawal + aloo milke carb overload kar rahe hain. Thoda paneer ya dahi add karo warna biceps sirf sapno mein aayenge.",
+          macros: { calories: 610, protein: 20, carbs: 86, fat: 18, fiber: 11 },
+          items: ["2 Phulka Roti (light ghee)", "1 Katori Dal Tadka", "Aloo Gobhi Sabzi", "1 Small Bowl Steamed Rice"],
+          swaps: [
+            "Plate mein 100g paneer ya 2 boiled eggs ki entry karwao",
+            "Chawal aadha karke full kachumber salad add karo",
+            "Roti pe ghee ka swimming pool mat banao"
+          ]
+        }
+      },
+      paneer: {
+        themeColor: "#10B981",
+        emoji: "🥗",
+        bgGrad: ["#064E3B", "#065F46", "#0F172A"],
+        coach: {
+          isFood: true,
+          mealName: "Tandoori Paneer Power Bowl",
+          score: 92,
+          grade: "S",
+          headline: "Elite Indian high-protein macro balance!",
+          verdict: "Outstanding protein-to-calorie ratio with roasted paneer, spiced chickpeas, and fresh veggies. Low refined oil and high satiety — ideal for muscle gain or fat loss.",
+          macros: { calories: 520, protein: 38, carbs: 42, fat: 20, fiber: 12 },
+          items: ["150g Tandoori Paneer Tikka", "Roasted Chana & Sprouts", "Mint Chutney", "Kachumber Salad", "1 Multigrain Roti"],
+          swaps: [
+            "Swap regular paneer for low-fat malai-free paneer if cutting",
+            "Use homemade pudina-dahi chutney instead of mayo",
+            "Hydrate well — high fiber + protein needs water!"
+          ]
+        },
+        roast: {
+          isFood: true,
+          mealName: "Tandoori Paneer Power Bowl",
+          score: 92,
+          grade: "S",
+          headline: "Oye hoye! Pure gym-bro perfection 🔥",
+          verdict: "38g protein ek desi plate mein? Respect bhai, full respect! Na extra tel, na faltu maida — bas clean gains. Aise hi khaate raho, glow-up pakka hai.",
+          macros: { calories: 520, protein: 38, carbs: 42, fat: 20, fiber: 12 },
+          items: ["150g Tandoori Paneer Tikka", "Roasted Chana & Sprouts", "Mint Chutney", "Kachumber Salad", "1 Multigrain Roti"],
+          swaps: [
+            "Cutting pe ho toh low-fat paneer use kar lena",
+            "Mayo bilkul nahi, sirf pudina chutney zindabad",
+            "Paani peete rehna boss, protein digest hona chahiye"
+          ]
+        }
+      }
+    };
+
+    // ================= DAILY QUOTA TRACKER =================
+    function getQuotaData() {
+      const today = new Date().toISOString().slice(0, 10);
+      const saved = JSON.parse(localStorage.getItem("thaliscore_quota") || "{}");
+      if (saved.date !== today) {
+        const fresh = { date: today, used: 0 };
+        localStorage.setItem("thaliscore_quota", JSON.stringify(fresh));
+        return fresh;
+      }
+      return saved;
+    }
+
+    function incrementQuota() {
+      const q = getQuotaData();
+      q.used += 1;
+      localStorage.setItem("thaliscore_quota", JSON.stringify(q));
+      updateQuotaUI();
+    }
+
+    function updateQuotaUI() {
+      const q = getQuotaData();
+      const left = Math.max(0, DAILY_FREE_LIMIT - q.used);
+      const badge = document.getElementById("quotaBadge");
+      badge.textContent = `${left}/${DAILY_FREE_LIMIT} scans`;
+
+      if (left === 0) {
+        badge.className = "text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
+        showQuotaAlert("You've used all 5 free scans for today. Try Sample Plates below or join Pro!");
+      }
+    }
+
+    function showQuotaAlert(msg) {
+      document.getElementById("quotaAlertMsg").textContent = msg;
+      document.getElementById("quotaAlert").classList.remove("hidden");
+    }
+
+    // ================= MODE SWITCHER =================
+    function setMode(mode) {
+      currentMode = mode;
+      const btnCoach = document.getElementById("btnCoach");
+      const btnRoast = document.getElementById("btnRoast");
+      const laser = document.getElementById("laserBar");
+
+      if (mode === "coach") {
+        btnCoach.className = "py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-emerald-500 text-black shadow-lg shadow-emerald-500/20";
+        btnRoast.className = "py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-300 hover:bg-white/5";
+        laser.classList.remove("roast-laser");
+      } else {
+        btnRoast.className = "py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-lg shadow-orange-500/25";
+        btnCoach.className = "py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-300 hover:bg-white/5";
+        laser.classList.add("roast-laser");
+      }
+
+      // If viewing a sample meal, instantly switch its tone
+      if (lastSampleKey && !document.getElementById("resultsSection").classList.contains("hidden")) {
+        renderResults(SAMPLE_MEALS[lastSampleKey][currentMode]);
+      }
+    }
+
+    // ================= IMAGE UPLOAD + COMPRESSION =================
+    function handleImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      lastSampleKey = null;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1024;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          uploadedImageDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          uploadedImageBase64 = uploadedImageDataUrl.split(",")[1];
+
+          const preview = document.getElementById("mealPreview");
+          preview.src = uploadedImageDataUrl;
+          preview.classList.remove("hidden");
+          document.getElementById("uploadPlaceholder").classList.add("hidden");
+          document.getElementById("scanBtn").disabled = false;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ================= REAL API SCAN =================
+    async function analyzeUploadedMeal() {
+      if (!uploadedImageBase64) return;
+
+      const q = getQuotaData();
+      if (q.used >= DAILY_FREE_LIMIT) {
+        showQuotaAlert("Daily 5-scan limit reached! Try Sample Plates or join Pro.");
+        return;
+      }
+
+      setScanningState(true, currentMode === "roast" ? "Preparing Hinglish roast..." : "Analyzing Indian macros...");
+
+      try {
+        const res = await fetch("/.netlify/functions/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            imageBase64: uploadedImageBase64,
+            mimeType: "image/jpeg",
+            mode: currentMode,
+          }),
+        });
+
+        const data = await res.json();
+
+        if (res.status === 429 || data.quotaExceeded) {
+          showQuotaAlert(data.error || "API quota limit hit. Please try again shortly!");
+          setScanningState(false);
+          return;
+        }
+
+        if (!res.ok) {
+          alert(data.error || "Could not analyze image. Please try again.");
+          setScanningState(false);
+          return;
+        }
+
+        if (data.isFood === false) {
+          alert(data.verdict || "That doesn't look like food! Please upload a meal photo.");
+          setScanningState(false);
+          return;
+        }
+
+        incrementQuota();
+        setScanningState(false);
+        renderResults(data);
+      } catch (err) {
+        console.error(err);
+        alert("Network error. Make sure the app is deployed on Netlify with GEMINI_API_KEY set.");
+        setScanningState(false);
+      }
+    }
+
+    // ================= SAMPLE PLATE GENERATOR =================
+    function createSamplePreviewDataUrl(key) {
+      const s = SAMPLE_MEALS[key];
+      const c = document.createElement("canvas");
+      c.width = 800;
+      c.height = 600;
+      const ctx = c.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 800, 600);
+      grad.addColorStop(0, s.bgGrad[0]);
+      grad.addColorStop(0.55, s.bgGrad[1]);
+      grad.addColorStop(1, s.bgGrad[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 800, 600);
+
+      // Decorative plate circle
+      ctx.beginPath();
+      ctx.arc(400, 275, 165, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.07)";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.stroke();
+
+      ctx.font = "130px serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(s.emoji, 400, 280);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "800 38px Inter, sans-serif";
+      ctx.fillText(s.coach.mealName, 400, 495);
+
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      ctx.font = "600 20px Inter, sans-serif";
+      ctx.fillText("SAMPLE DEMO PLATE", 400, 538);
+
+      return c.toDataURL("image/png");
+    }
+
+    function loadSampleMeal(key, skipAnimation = false) {
+      lastSampleKey = key;
+      uploadedImageDataUrl = createSamplePreviewDataUrl(key);
+      uploadedImageBase64 = null;
+
+      const preview = document.getElementById("mealPreview");
+      preview.src = uploadedImageDataUrl;
+      preview.classList.remove("hidden");
+      document.getElementById("uploadPlaceholder").classList.add("hidden");
+      document.getElementById("scanBtn").disabled = true;
+
+      if (skipAnimation) {
+        renderResults(SAMPLE_MEALS[key][currentMode]);
+        return;
+      }
+
+      setScanningState(true, currentMode === "roast" ? "Scanning desi calories..." : "Calculating ThaliScore...");
+      setTimeout(() => {
+        setScanningState(false);
+        renderResults(SAMPLE_MEALS[key][currentMode]);
+      }, 1400);
+    }
+
+    function setScanningState(isScanning, label = "Scanning...") {
+      const overlay = document.getElementById("scanOverlay");
+      document.getElementById("scanStatusText").textContent = label;
+      overlay.classList.toggle("hidden", !isScanning);
+    }
+
+    // ================= RENDER RESULTS =================
+    function renderResults(data) {
+      lastResult = data;
+      const section = document.getElementById("resultsSection");
+      section.classList.remove("hidden");
+
+      const modeTag = document.getElementById("resModeTag");
+      if (currentMode === "roast") {
+        modeTag.textContent = "🔥 HINGLISH ROAST MODE";
+        modeTag.className = "inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/30 mb-1.5";
+      } else {
+        modeTag.textContent = "🥗 COACH MODE";
+        modeTag.className = "inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-1.5";
+      }
+
+      document.getElementById("resMealName").textContent = data.mealName;
+      document.getElementById("resHeadline").textContent = data.headline;
+      document.getElementById("verdictBox").textContent = data.verdict;
+      document.getElementById("resGrade").textContent = data.grade;
+
+      // Score color + animated ring + count-up
+      const score = Math.max(0, Math.min(100, Number(data.score) || 0));
+      const scoreColor = score >= 80 ? "#10B981" : score >= 60 ? "#F59E0B" : "#EF4444";
+      const ring = document.getElementById("scoreRing");
+      ring.setAttribute("stroke", scoreColor);
+      document.getElementById("resGrade").style.color = scoreColor;
+
+      const circumference = 213.6;
+      ring.style.strokeDashoffset = circumference;
+      requestAnimationFrame(() => {
+        ring.style.strokeDashoffset = circumference - (score / 100) * circumference;
+      });
+
+      animateNumber("resScore", score, 800);
+
+      // Macros
+      const m = data.macros || { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
+      document.getElementById("resCalories").textContent = `${m.calories} kcal`;
+      document.getElementById("resProtein").textContent = `${m.protein}g`;
+      document.getElementById("resCarbs").textContent = `${m.carbs}g`;
+      document.getElementById("resFat").textContent = `${m.fat}g`;
+      document.getElementById("resFiber").textContent = `${m.fiber}g`;
+
+      const pCal = m.protein * 4;
+      const cCal = m.carbs * 4;
+      const fCal = m.fat * 9;
+      const total = Math.max(1, pCal + cCal + fCal);
+      document.getElementById("barProtein").style.width = `${(pCal / total) * 100}%`;
+      document.getElementById("barCarbs").style.width = `${(cCal / total) * 100}%`;
+      document.getElementById("barFat").style.width = `${(fCal / total) * 100}%`;
+
+      // Detected items
+      const itemsEl = document.getElementById("resItems");
+      itemsEl.innerHTML = (data.items || [])
+        .map((item) => `<span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-200">${escapeHtml(item)}</span>`)
+        .join("");
+
+      // Swaps
+      const swapsEl = document.getElementById("resSwaps");
+      swapsEl.innerHTML = (data.swaps || [])
+        .map((s) => `<li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">→</span><span>${escapeHtml(s)}</span></li>`)
+        .join("");
+
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function animateNumber(id, target, duration) {
+      const el = document.getElementById(id);
+      const start = performance.now();
+      function step(now) {
+        const progress = Math.min(1, (now - start) / duration);
+        el.textContent = Math.round(progress * target);
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // ================= 1080x1350 INSTAGRAM STORY CARD EXPORTER =================
+    function openStoryCardModal() {
+      if (!lastResult) return;
+      drawStoryCard(() => {
+        const canvas = document.getElementById("cardCanvas");
+        document.getElementById("storyCardPreview").src = canvas.toDataURL("image/png");
+        document.getElementById("storyModal").classList.remove("hidden");
+      });
+    }
+
+    function closeStoryCardModal() {
+      document.getElementById("storyModal").classList.add("hidden");
+    }
+
+    function downloadStoryCard() {
+      const canvas = document.getElementById("cardCanvas");
+      const link = document.createElement("a");
+      link.download = `ThaliScore-${(lastResult?.mealName || "meal").replace(/\s+/g, "-")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function drawStoryCard(callback) {
+      const canvas = document.getElementById("cardCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = 1080, H = 1350;
+
+      // Dark futuristic background
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#07090F");
+      bg.addColorStop(0.5, "#0F172A");
+      bg.addColorStop(1, "#05070B");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Accent glow
+      const accent = lastResult.score >= 80 ? "#10B981" : lastResult.score >= 60 ? "#F59E0B" : "#EF4444";
+      const glow = ctx.createRadialGradient(540, 260, 40, 540, 260, 540);
+      glow.addColorStop(0, accent + "33");
+      glow.addColorStop(1, "transparent");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      const finishDrawing = () => {
+        // Brand Header
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "900 46px Inter, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("ThaliScore", 70, 105);
+        ctx.fillStyle = "#10B981";
+        ctx.fillText("AI", 315, 105);
+
+        // Mode pill
+        ctx.fillStyle = currentMode === "roast" ? "rgba(249,115,22,0.22)" : "rgba(16,185,129,0.22)";
+        roundRect(ctx, 690, 58, 320, 58, 29);
+        ctx.fill();
+        ctx.fillStyle = currentMode === "roast" ? "#FDBA74" : "#6EE7B7";
+        ctx.font = "800 24px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(currentMode === "roast" ? "🔥 HINGLISH ROAST" : "🥗 COACH MODE", 850, 96);
+
+        // Score Badge overlay on photo corner
+        ctx.fillStyle = "rgba(7,9,15,0.88)";
+        roundRect(ctx, 760, 515, 220, 130, 28);
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = accent;
+        ctx.font = "900 64px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${lastResult.score}`, 870, 588);
+        ctx.fillStyle = "#CBD5E1";
+        ctx.font = "700 22px Inter, sans-serif";
+        ctx.fillText(`THALISCORE • ${lastResult.grade}`, 870, 626);
+
+        // Meal Name & Headline
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "900 54px Inter, sans-serif";
+        ctx.fillText(lastResult.mealName, 70, 745);
+
+        ctx.fillStyle = accent;
+        ctx.font = "700 32px Inter, sans-serif";
+        wrapText(ctx, lastResult.headline, 70, 800, 940, 42, 2);
+
+        // Verdict quote
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        roundRect(ctx, 70, 885, 940, 175, 28);
+        ctx.fill();
+        ctx.fillStyle = "#E2E8F0";
+        ctx.font = "500 27px Inter, sans-serif";
+        wrapText(ctx, lastResult.verdict, 102, 938, 876, 38, 3);
+
+        // Macros Strip
+        const m = lastResult.macros;
+        const boxes = [
+          { label: "CALORIES", val: `${m.calories}`, color: "#FFFFFF" },
+          { label: "PROTEIN", val: `${m.protein}g`, color: "#34D399" },
+          { label: "CARBS", val: `${m.carbs}g`, color: "#38BDF8" },
+          { label: "FAT", val: `${m.fat}g`, color: "#FBBF24" },
+        ];
+        boxes.forEach((b, i) => {
+          const x = 70 + i * 240;
+          ctx.fillStyle = "rgba(255,255,255,0.06)";
+          roundRect(ctx, x, 1095, 220, 130, 24);
+          ctx.fill();
+          ctx.fillStyle = b.color;
+          ctx.font = "900 42px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(b.val, x + 110, 1162);
+          ctx.fillStyle = "#94A3B8";
+          ctx.font = "700 20px Inter, sans-serif";
+          ctx.fillText(b.label, x + 110, 1200);
+        });
+
+        // Footer CTA
+        ctx.fillStyle = "#64748B";
+        ctx.font = "700 24px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Scan your Indian plate free at ThaliScore AI", 540, 1295);
+
+        callback();
+      };
+
+      // Draw Meal Image clipped in rounded rect
+      if (uploadedImageDataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.save();
+          roundRect(ctx, 70, 155, 940, 515, 36);
+          ctx.clip();
+          const scale = Math.max(940 / img.width, 515 / img.height);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          ctx.drawImage(img, 70 + (940 - dw) / 2, 155 + (515 - dh) / 2, dw, dh);
+          ctx.restore();
+          finishDrawing();
+        };
+        img.src = uploadedImageDataUrl;
+      } else {
+        finishDrawing();
+      }
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = String(text).split(" ");
+      let line = "";
+      let count = 0;
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words[i] + " ";
+        if (ctx.measureText(test).width > maxWidth && i > 0) {
+          count++;
+          if (count >= maxLines) {
+            ctx.fillText(line.trim() + "...", x, y);
+            return;
+          }
+          ctx.fillText(line.trim(), x, y);
+          line = words[i] + " ";
+          y += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line.trim(), x, y);
+    }
+
+    // ================= 1-TAP 15-SECOND REEL DEMO MODE =================
+    function startReelDemo() {
+      stopReelDemo();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById("reelDemoBar").classList.remove("hidden");
+      document.getElementById("resultsSection").classList.add("hidden");
+      closeStoryCardModal();
+
+      const setStage = (text, pct) => {
+        document.getElementById("reelStageText").textContent = text;
+        document.getElementById("reelProgress").style.width = `${pct}%`;
+      };
+
+      // 0s: Switch to Hinglish Roast & load Chole Bhature
+      setStage("0-3s: Switching to Hinglish Roast Mode 🔥", 15);
+      setMode("roast");
+      lastSampleKey = "chole";
+      uploadedImageDataUrl = createSamplePreviewDataUrl("chole");
+      const preview = document.getElementById("mealPreview");
+      preview.src = uploadedImageDataUrl;
+      preview.classList.remove("hidden");
+      document.getElementById("uploadPlaceholder").classList.add("hidden");
+
+      // 2.5s: Start laser scan animation
+      reelTimers.push(setTimeout(() => {
+        setStage("3-6s: AI Scanning Desi Plate...", 40);
+        setScanningState(true, "Roasting Chole Bhature...");
+      }, 2500));
+
+      // 6s: Reveal ThaliScore + Roast + Macros
+      reelTimers.push(setTimeout(() => {
+        setStage("6-11s: Revealing Score & Hinglish Roast!", 72);
+        setScanningState(false);
+        renderResults(SAMPLE_MEALS.chole.roast);
+      }, 6000));
+
+      // 11s: Pop open 1080x1350 Instagram Story Card
+      reelTimers.push(setTimeout(() => {
+        setStage("11-15s: 1080×1350 Story Card Ready! 📲", 100);
+        openStoryCardModal();
+      }, 11000));
+
+      // 15.5s: Auto-finish banner
+      reelTimers.push(setTimeout(() => {
+        document.getElementById("reelDemoBar").classList.add("hidden");
+      }, 15500));
+    }
+
+    function stopReelDemo() {
+      reelTimers.forEach(clearTimeout);
+      reelTimers = [];
+      setScanningState(false);
+      document.getElementById("reelDemoBar").classList.add("hidden");
+    }
+
+    // ================= NETLIFY WAITLIST AJAX SUBMIT =================
+    document.getElementById("waitlistForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const body = new URLSearchParams(new FormData(form)).toString();
+      try {
+        await fetch("/", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body,
+        });
+      } catch (_) {}
+      form.reset();
+      document.getElementById("waitlistSuccess").classList.remove("hidden");
+    });
+
+    // Init
+    updateQuotaUI();
+  </script>
+</body>
+</html>
