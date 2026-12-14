@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ThaliScore AI — Instant Indian Meal Scanner</title>
+  <title>ThaliScore AI Ultra — Universal Food Vision Scanner</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #07090F;
+      background-color: #06080E;
       color: #F8FAFC;
       -webkit-tap-highlight-color: transparent;
     }
     .glass {
-      background: rgba(17, 24, 39, 0.72);
-      backdrop-filter: blur(14px);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
     @keyframes scanLaser {
@@ -30,23 +30,23 @@
       right: 0;
       height: 3px;
       background: linear-gradient(90deg, transparent, #10B981, #34D399, #10B981, transparent);
-      box-shadow: 0 0 18px 4px rgba(16, 185, 129, 0.75);
-      animation: scanLaser 1.6s ease-in-out infinite;
+      box-shadow: 0 0 20px 5px rgba(16, 185, 129, 0.8);
+      animation: scanLaser 1.5s ease-in-out infinite;
     }
     .roast-laser {
       background: linear-gradient(90deg, transparent, #F97316, #EF4444, #F97316, transparent);
-      box-shadow: 0 0 18px 4px rgba(249, 115, 22, 0.8);
+      box-shadow: 0 0 20px 5px rgba(249, 115, 22, 0.85);
     }
   </style>
 </head>
 <body class="min-h-screen pb-16 selection:bg-emerald-500/30">
 
-  <!-- 15s Reel Demo Top Banner (Hidden unless active) -->
-  <div id="reelDemoBar" class="hidden fixed top-0 left-0 right-0 z-50 bg-black/90 border-b border-emerald-500/40 px-4 py-2.5">
+  <!-- 15s Reel Demo Banner -->
+  <div id="reelDemoBar" class="hidden fixed top-0 left-0 right-0 z-50 bg-black/95 border-b border-emerald-500/40 px-4 py-2.5">
     <div class="max-w-md mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0"></span>
-        <span id="reelStageText" class="text-xs font-semibold text-emerald-300 truncate">Reel Demo: Loading meal...</span>
+        <span id="reelStageText" class="text-xs font-semibold text-emerald-300 truncate">Reel Demo: Loading...</span>
       </div>
       <button onclick="stopReelDemo()" class="text-xs px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white shrink-0">
         Stop
@@ -61,25 +61,26 @@
   <div class="max-w-md mx-auto px-4 pt-5">
 
     <!-- Header -->
-    <header class="flex items-center justify-between mb-5">
+    <header class="flex items-center justify-between mb-4">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-lg font-black text-black">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-lg font-black text-black">
           T
         </div>
         <div>
-          <h1 class="text-lg font-extrabold tracking-tight leading-none">
+          <h1 class="text-lg font-extrabold tracking-tight leading-none flex items-center gap-1.5">
             ThaliScore <span class="text-emerald-400">AI</span>
+            <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">ULTRA</span>
           </h1>
-          <p class="text-[11px] text-slate-400 mt-0.5">Instant Indian Meal Scanner</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Gemini 4 HD Food Vision • Any Cuisine</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5">
         <span id="quotaBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
-          5/5 scans
+          8/8 scans
         </span>
         <button onclick="startReelDemo()" title="1-Tap 15s Reel Demo Mode" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-gradient-to-r from-orange-500 to-pink-600 text-white shadow-md hover:opacity-90 active:scale-95 transition">
-          🎬 15s Demo
+          🎬 Demo
         </button>
       </div>
     </header>
@@ -88,7 +89,7 @@
     <div id="quotaAlert" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-start justify-between gap-3">
       <div>
         <p class="font-bold text-amber-300">Daily Scan Limit Reached</p>
-        <p id="quotaAlertMsg" class="mt-0.5 text-amber-200/80">You've used today's free scans. Try the Sample Plates below or join Pro for unlimited scans!</p>
+        <p id="quotaAlertMsg" class="mt-0.5 text-amber-200/80">You've used today's free scans. Try Sample Plates below or join Pro!</p>
       </div>
       <a href="#waitlistSection" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-400 text-black font-bold text-[11px]">
         Join Pro
@@ -105,42 +106,76 @@
       </button>
     </div>
 
-    <!-- Upload / Scanner Card -->
+    <!-- Scanner Card -->
     <section class="glass rounded-3xl p-4 mb-5">
-      <div id="previewBox" onclick="document.getElementById('fileInput').click()" class="relative w-full aspect-[4/3] rounded-2xl border-2 border-dashed border-slate-700 hover:border-emerald-500/60 bg-slate-900/60 overflow-hidden flex flex-col items-center justify-center cursor-pointer transition">
-        
+
+      <!-- Dual Input Buttons: Live Camera + Upload Gallery -->
+      <div class="grid grid-cols-2 gap-2.5 mb-3">
+        <button onclick="openLiveCamera()" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+          📷 Live Camera
+        </button>
+        <button onclick="document.getElementById('fileInput').click()" class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+          🖼️ Upload Photo
+        </button>
+      </div>
+
+      <!-- Preview Box -->
+      <div id="previewBox" class="relative w-full aspect-[4/3] rounded-2xl border-2 border-dashed border-slate-700 bg-slate-900/70 overflow-hidden flex flex-col items-center justify-center">
+
         <!-- Empty State -->
-        <div id="uploadPlaceholder" class="text-center p-5">
+        <div id="uploadPlaceholder" onclick="openLiveCamera()" class="text-center p-5 cursor-pointer">
           <div class="w-12 h-12 mx-auto mb-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-2xl">
-            📸
+            🍽️
           </div>
-          <p class="text-sm font-bold text-white">Snap or Upload Your Thali</p>
-          <p class="text-xs text-slate-400 mt-1">Roti, Dal, Biryani, Chole Bhature — anything desi</p>
+          <p class="text-sm font-bold text-white">Snap Any Meal, Any Cuisine</p>
+          <p class="text-xs text-slate-400 mt-1">Thali, Biryani, Pizza, Sushi, Street Food — even blurry/dark shots</p>
         </div>
 
         <!-- Preview Image -->
         <img id="mealPreview" class="hidden w-full h-full object-cover" alt="Meal preview" />
 
+        <!-- Auto-Enhancer Telemetry Pill -->
+        <div id="enhancePill" class="hidden absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-black/75 backdrop-blur border border-emerald-500/30 text-[10px] font-bold text-emerald-300">
+          <span id="enhanceStatusText">✨ HD Vision Boost Applied</span>
+          <button onclick="toggleRawEnhanced()" id="toggleRawBtn" class="px-2 py-0.5 rounded bg-white/10 text-white hover:bg-white/20">
+            View Original
+          </button>
+        </div>
+
         <!-- Scanning Laser Overlay -->
-        <div id="scanOverlay" class="hidden absolute inset-0 bg-black/55 flex flex-col items-center justify-center">
+        <div id="scanOverlay" class="hidden absolute inset-0 bg-black/60 flex flex-col items-center justify-center z-10">
           <div id="laserBar" class="laser-line"></div>
-          <div class="px-4 py-2 rounded-full bg-black/75 border border-white/15 backdrop-blur text-xs font-bold text-white flex items-center gap-2">
+          <div class="px-4 py-2 rounded-full bg-black/80 border border-white/15 backdrop-blur text-xs font-bold text-white flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            <span id="scanStatusText">Scanning desi macros...</span>
+            <span id="scanStatusText">Gemini 4 HD Vision scanning...</span>
           </div>
         </div>
       </div>
 
+      <!-- Hidden Inputs: Gallery + Native Camera Fallback -->
       <input id="fileInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+      <input id="nativeCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)" />
+
+      <!-- Optional Context Hint + Deep Vision Toggle -->
+      <div class="mt-3 space-y-2.5">
+        <input id="contextHintInput" type="text" maxlength="100" placeholder="Optional hint for blurry shots (e.g. 'low-oil homemade', 'soya chaap')" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+
+        <div class="flex items-center justify-between px-1">
+          <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-300 cursor-pointer select-none">
+            <input id="deepScanToggle" type="checkbox" checked class="accent-emerald-400 w-3.5 h-3.5 rounded" />
+            <span>🧠 Deep Vision Reasoning (Best for blurry/complex plates)</span>
+          </label>
+        </div>
+      </div>
 
       <!-- Primary Scan Button -->
-      <button id="scanBtn" onclick="analyzeUploadedMeal()" disabled class="mt-3.5 w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-teal-500 text-black shadow-lg shadow-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.99] transition">
-        ⚡ Scan My Thali
+      <button id="scanBtn" onclick="analyzeUploadedMeal()" disabled class="mt-3 w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 text-black shadow-lg shadow-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.99] transition">
+        ⚡ Analyze with Gemini 4 HD Vision
       </button>
 
-      <!-- Sample Plates (Zero-Quota Instant Demos) -->
+      <!-- Sample Plates -->
       <div class="mt-4 pt-3.5 border-t border-white/5">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Or try an instant demo plate:</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Instant zero-quota demo plates:</p>
         <div class="grid grid-cols-3 gap-2">
           <button onclick="loadSampleMeal('chole')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-left transition active:scale-95">
             <div class="text-base">🫓</div>
@@ -163,19 +198,28 @@
 
     <!-- Results Section -->
     <section id="resultsSection" class="hidden space-y-4 mb-8">
-
-      <!-- Score & Verdict Card -->
       <div class="glass rounded-3xl p-5 relative overflow-hidden">
+
+        <!-- Top Metadata Badges -->
+        <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+          <span id="resModeTag" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            COACH MODE
+          </span>
+          <span id="resModelBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            ⚡ Gemini 4 Hydrogen
+          </span>
+          <span id="resCuisineBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300">
+            Indian
+          </span>
+        </div>
+
+        <!-- Score Header -->
         <div class="flex items-center justify-between gap-4">
           <div class="min-w-0">
-            <span id="resModeTag" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-1.5">
-              COACH MODE
-            </span>
-            <h2 id="resMealName" class="text-xl font-black text-white leading-tight truncate">Ghar Ki Thali</h2>
-            <p id="resHeadline" class="text-xs font-semibold text-slate-300 mt-1">Solid base, needs more protein!</p>
+            <h2 id="resMealName" class="text-xl font-black text-white leading-tight">Meal Name</h2>
+            <p id="resHeadline" class="text-xs font-semibold text-slate-300 mt-1">Headline</p>
           </div>
 
-          <!-- Circular Score Ring -->
           <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
             <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
               <circle cx="40" cy="40" r="34" stroke="rgba(255,255,255,0.08)" stroke-width="7" fill="none" />
@@ -188,11 +232,10 @@
           </div>
         </div>
 
-        <!-- Verdict Box -->
-        <div id="verdictBox" class="mt-4 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs leading-relaxed text-slate-200">
-        </div>
+        <!-- Verdict -->
+        <div id="verdictBox" class="mt-4 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs leading-relaxed text-slate-200"></div>
 
-        <!-- Macro Split Bar & Tiles -->
+        <!-- Macro Split -->
         <div class="mt-4">
           <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 mb-1.5">
             <span>MACRO SPLIT</span>
@@ -223,32 +266,41 @@
           </div>
         </div>
 
-        <!-- Detected Items -->
+        <!-- Item-by-Item Breakdown -->
         <div class="mt-4">
-          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Detected on Plate</p>
-          <div id="resItems" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Item-by-Item Breakdown</p>
+            <span id="resPhotoQuality" class="text-[10px] font-semibold text-slate-400"></span>
+          </div>
+          <div id="resItems" class="space-y-1.5"></div>
         </div>
 
-        <!-- Desi Upgrade Swaps -->
+        <!-- Hidden Calories Radar -->
+        <div class="mt-4 p-3 rounded-2xl bg-orange-500/10 border border-orange-500/20">
+          <p class="text-[11px] font-extrabold text-orange-300 uppercase tracking-wider mb-1.5">🕵️ Hidden Calories Radar</p>
+          <ul id="resHidden" class="space-y-1 text-xs text-orange-100/90"></ul>
+        </div>
+
+        <!-- Smart Upgrade Swaps -->
         <div class="mt-4">
-          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Desi Upgrade Swaps</p>
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Smart Upgrade Swaps</p>
           <ul id="resSwaps" class="space-y-1.5 text-xs text-slate-200"></ul>
         </div>
 
-        <!-- Export 1080x1350 Story Card Button -->
+        <!-- Export 1080x1350 Story Card -->
         <button onclick="openStoryCardModal()" class="mt-5 w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-fuchsia-500 via-pink-500 to-orange-500 text-white shadow-lg shadow-pink-500/25 active:scale-[0.99] transition flex items-center justify-center gap-2">
           📲 Export 1080×1350 Instagram Card
         </button>
       </div>
     </section>
 
-    <!-- Netlify Forms Waitlist Section -->
+    <!-- Netlify Forms Waitlist -->
     <section id="waitlistSection" class="glass rounded-3xl p-5">
       <div class="flex items-center gap-2 mb-1">
         <span class="text-base">🚀</span>
         <h3 class="text-sm font-extrabold text-white">Join ThaliScore Pro Waitlist</h3>
       </div>
-      <p class="text-xs text-slate-400 mb-3.5">Unlimited scans, WhatsApp meal tracking & weekly desi diet reports.</p>
+      <p class="text-xs text-slate-400 mb-3.5">Unlimited Gemini 4 scans, WhatsApp meal tracking & weekly diet reports.</p>
 
       <form id="waitlistForm" name="waitlist" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="space-y-2.5">
         <input type="hidden" name="form-name" value="waitlist" />
@@ -264,8 +316,49 @@
     </section>
 
     <footer class="text-center text-[11px] text-slate-500 mt-6">
-      ThaliScore AI • Nutritional estimates are AI-generated for guidance.
+      ThaliScore AI Ultra • AI nutritional estimates are for guidance.
     </footer>
+  </div>
+
+  <!-- LIVE IN-APP CAMERA VIEWFINDER MODAL -->
+  <div id="cameraModal" class="hidden fixed inset-0 z-50 bg-black flex flex-col">
+    <!-- Top Camera Controls -->
+    <div class="flex items-center justify-between px-4 py-3 bg-black/70 backdrop-blur z-10">
+      <button onclick="closeLiveCamera()" class="px-3 py-1.5 rounded-full bg-white/10 text-white text-xs font-bold">
+        ✕ Close
+      </button>
+      <span class="text-xs font-bold text-emerald-300">Center Food Inside Frame</span>
+      <div class="flex items-center gap-2">
+        <button id="torchBtn" onclick="toggleTorch()" class="hidden px-2.5 py-1.5 rounded-full bg-white/10 text-xs font-bold text-amber-300">
+          🔦 Flash
+        </button>
+        <button onclick="flipCamera()" class="px-2.5 py-1.5 rounded-full bg-white/10 text-white text-xs font-bold">
+          🔄 Flip
+        </button>
+      </div>
+    </div>
+
+    <!-- Video Feed + Framing Guide -->
+    <div class="relative flex-1 bg-black overflow-hidden flex items-center justify-center">
+      <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+      <!-- Corner Reticle -->
+      <div class="pointer-events-none absolute w-72 h-72 max-w-[80vw] max-h-[80vw] border-2 border-emerald-400/50 rounded-3xl shadow-[0_0_0_9999px_rgba(0,0,0,0.38)]"></div>
+    </div>
+
+    <!-- Bottom Shutter Bar -->
+    <div class="py-6 px-6 bg-black/90 flex items-center justify-around">
+      <button onclick="closeLiveCamera(); document.getElementById('fileInput').click();" class="text-xs font-bold text-slate-300 px-3 py-2 rounded-xl bg-white/10">
+        Gallery
+      </button>
+
+      <button onclick="captureCameraFrame()" aria-label="Take photo" class="w-16 h-16 rounded-full border-4 border-white flex items-center justify-center active:scale-90 transition">
+        <div class="w-12 h-12 rounded-full bg-emerald-400"></div>
+      </button>
+
+      <button onclick="useNativeCameraFallback()" class="text-xs font-bold text-slate-300 px-3 py-2 rounded-xl bg-white/10">
+        Native Cam
+      </button>
+    </div>
   </div>
 
   <!-- 1080x1350 Story Card Modal -->
@@ -289,49 +382,76 @@
     </div>
   </div>
 
-  <!-- Hidden Canvas for 1080x1350 Card Export & Image Compression -->
   <canvas id="cardCanvas" width="1080" height="1350" class="hidden"></canvas>
 
   <script>
-    // ================= STATE & CONFIG =================
-    const DAILY_FREE_LIMIT = 5;
-    let currentMode = "coach"; // "coach" | "roast"
+    // ================= STATE =================
+    const DAILY_FREE_LIMIT = 8;
+    let currentMode = "coach";
     let uploadedImageBase64 = null;
-    let uploadedImageDataUrl = null;
+    let enhancedDataUrl = null;
+    let rawDataUrl = null;
+    let showingRaw = false;
     let lastResult = null;
     let lastSampleKey = null;
     let reelTimers = [];
 
-    // Built-in Sample Meals (Coach + Hinglish Roast versions)
+    // Live Camera State
+    let cameraStream = null;
+    let cameraFacing = "environment";
+    let torchOn = false;
+
+    // Sample Plates (Upgraded v2 Schema)
     const SAMPLE_MEALS = {
       chole: {
-        themeColor: "#F97316",
         emoji: "🫓",
         bgGrad: ["#431407", "#9A3412", "#0F172A"],
         coach: {
           isFood: true,
+          cuisine: "North Indian Street Food",
+          photoQuality: "Clear",
+          modelUsed: "Demo Plate",
           mealName: "Delhi Chole Bhature",
           score: 38,
           grade: "D",
           headline: "Delicious cheat meal, heavy on refined carbs & oil",
-          verdict: "Deep-fried maida bhature plus rich gravy pack nearly 900+ kcal with high saturated fat. Great once in a while, just balance the rest of your day with lean protein and fiber.",
+          verdict: "Deep-fried maida bhature plus spiced oil-rich gravy pack nearly 900 kcal with high saturated fat. Enjoy occasionally and balance your next meal with lean protein and fiber.",
           macros: { calories: 890, protein: 19, carbs: 112, fat: 39, fiber: 8 },
-          items: ["2 Fried Bhature (maida)", "1.5 Katori Punjabi Chole", "Pickled Onion & Green Chilli", "Achar"],
+          items: [
+            { name: "Fried Maida Bhature", portion: "2 large pcs", calories: 560, protein: 9, confidence: "high" },
+            { name: "Punjabi Chole Gravy", portion: "1.5 katori (~220g)", calories: 310, protein: 10, confidence: "high" },
+            { name: "Pickled Onion & Achar", portion: "1 side serving", calories: 20, protein: 0, confidence: "high" }
+          ],
+          hiddenCalories: [
+            "Deep-frying oil absorbed by 2 bhature (~260 kcal)",
+            "Oil tadka & masala base in chole gravy (~90 kcal)"
+          ],
           swaps: [
-            "Share 1 bhatura and double the chole for extra protein",
-            "Pair with plain chaas (buttermilk) instead of sweet lassi",
-            "Take a 20-minute post-meal walk to blunt the glucose spike"
+            "Share 1 bhatura and double the chole for more protein",
+            "Drink salted chaas instead of sweet lassi",
+            "Take a 20-minute post-meal walk to blunt the sugar spike"
           ]
         },
         roast: {
           isFood: true,
+          cuisine: "North Indian Street Food",
+          photoQuality: "Clear",
+          modelUsed: "Demo Plate",
           mealName: "Delhi Chole Bhature",
           score: 38,
           grade: "D",
           headline: "Bhai gym trainer dekhega toh ro padega 💀",
-          verdict: "2 maida ke gubbare aur itna tel ki America invade kar de! Taste 10/10 hai par protein dhoondhne ke liye microscope chahiye. Aaj ka cardio double kar lena boss.",
+          verdict: "2 maida ke gubbare aur itna tel ki full road slippery ho jaye! Taste 10/10 hai par protein dhoondhne ke liye microscope chahiye. Aaj ka cardio double kar lena boss.",
           macros: { calories: 890, protein: 19, carbs: 112, fat: 39, fiber: 8 },
-          items: ["2 Fried Bhature (maida)", "1.5 Katori Punjabi Chole", "Pickled Onion & Green Chilli", "Achar"],
+          items: [
+            { name: "Fried Maida Bhature", portion: "2 large pcs", calories: 560, protein: 9, confidence: "high" },
+            { name: "Punjabi Chole Gravy", portion: "1.5 katori (~220g)", calories: 310, protein: 10, confidence: "high" },
+            { name: "Pickled Onion & Achar", portion: "1 side serving", calories: 20, protein: 0, confidence: "high" }
+          ],
+          hiddenCalories: [
+            "2 bhature ke andar chhupa ~260 kcal frying oil",
+            "Chole ke tadke mein extra ~90 kcal oil"
+          ],
           swaps: [
             "1 bhatura kam kar, chole extra lele bhai",
             "Sweet lassi skip karke namkeen chaas pee",
@@ -340,33 +460,54 @@
         }
       },
       ghar: {
-        themeColor: "#F59E0B",
         emoji: "🍛",
         bgGrad: ["#451A03", "#78350F", "#0F172A"],
         coach: {
           isFood: true,
+          cuisine: "Indian Home Thali",
+          photoQuality: "Clear",
+          modelUsed: "Demo Plate",
           mealName: "Ghar Ki Dal-Roti Thali",
           score: 76,
           grade: "B+",
           headline: "Wholesome home meal — just boost the protein",
-          verdict: "Clean home-cooked ingredients with good fiber from whole wheat roti and dal. Slightly carb-dominant, so adding paneer, eggs, or curd will make it a 90+ plate.",
+          verdict: "Clean home-cooked ingredients with great fiber from whole wheat roti and dal. Slightly carb-heavy, so adding paneer, eggs, or curd turns this into a 90+ plate.",
           macros: { calories: 610, protein: 20, carbs: 86, fat: 18, fiber: 11 },
-          items: ["2 Phulka Roti (light ghee)", "1 Katori Dal Tadka", "Aloo Gobhi Sabzi", "1 Small Bowl Steamed Rice"],
+          items: [
+            { name: "Phulka Roti (light ghee)", portion: "2 medium", calories: 220, protein: 6, confidence: "high" },
+            { name: "Dal Tadka", portion: "1 katori (~160g)", calories: 165, protein: 9, confidence: "high" },
+            { name: "Aloo Gobhi Sabzi", portion: "1 katori", calories: 125, protein: 3, confidence: "high" },
+            { name: "Steamed White Rice", portion: "0.5 bowl", calories: 100, protein: 2, confidence: "high" }
+          ],
+          hiddenCalories: [
+            "Ghee brushed on rotis + dal tadka (~110 kcal)"
+          ],
           swaps: [
             "Add 100g grilled paneer or 1 bowl thick curd (dahi)",
             "Swap half the rice for cucumber-tomato kachumber salad",
-            "Keep ghee to 1 teaspoon total on rotis"
+            "Keep ghee to 1 teaspoon total across the plate"
           ]
         },
         roast: {
           isFood: true,
+          cuisine: "Indian Home Thali",
+          photoQuality: "Clear",
+          modelUsed: "Demo Plate",
           mealName: "Ghar Ki Dal-Roti Thali",
           score: 76,
           grade: "B+",
           headline: "Mummy approved hai, par protein kidhar hai? 👀",
           verdict: "Seedha-saadha sanskari khana hai, zero junk! Bas roti + chawal + aloo milke carb overload kar rahe hain. Thoda paneer ya dahi add karo warna biceps sirf sapno mein aayenge.",
           macros: { calories: 610, protein: 20, carbs: 86, fat: 18, fiber: 11 },
-          items: ["2 Phulka Roti (light ghee)", "1 Katori Dal Tadka", "Aloo Gobhi Sabzi", "1 Small Bowl Steamed Rice"],
+          items: [
+            { name: "Phulka Roti (light ghee)", portion: "2 medium", calories: 220, protein: 6, confidence: "high" },
+            { name: "Dal Tadka", portion: "1 katori (~160g)", calories: 165, protein: 9, confidence: "high" },
+            { name: "Aloo Gobhi Sabzi", portion: "1 katori", calories: 125, protein: 3, confidence: "high" },
+            { name: "Steamed White Rice", portion: "0.5 bowl", calories: 100, protein: 2, confidence: "high" }
+          ],
+          hiddenCalories: [
+            "Roti ka ghee + dal tadka (~110 kcal chhupa hua)"
+          ],
           swaps: [
             "Plate mein 100g paneer ya 2 boiled eggs ki entry karwao",
             "Chawal aadha karke full kachumber salad add karo",
@@ -375,33 +516,52 @@
         }
       },
       paneer: {
-        themeColor: "#10B981",
         emoji: "🥗",
         bgGrad: ["#064E3B", "#065F46", "#0F172A"],
         coach: {
           isFood: true,
+          cuisine: "High-Protein Desi Bowl",
+          photoQuality: "Clear",
+          modelUsed: "Demo Plate",
           mealName: "Tandoori Paneer Power Bowl",
           score: 92,
           grade: "S",
-          headline: "Elite Indian high-protein macro balance!",
-          verdict: "Outstanding protein-to-calorie ratio with roasted paneer, spiced chickpeas, and fresh veggies. Low refined oil and high satiety — ideal for muscle gain or fat loss.",
+          headline: "Elite high-protein macro balance!",
+          verdict: "Outstanding protein-to-calorie ratio with roasted paneer, spiced chickpeas, and fresh greens. Clean cooking method with high satiety — ideal for lean muscle or fat loss.",
           macros: { calories: 520, protein: 38, carbs: 42, fat: 20, fiber: 12 },
-          items: ["150g Tandoori Paneer Tikka", "Roasted Chana & Sprouts", "Mint Chutney", "Kachumber Salad", "1 Multigrain Roti"],
+          items: [
+            { name: "Tandoori Paneer Tikka", portion: "150g cubes", calories: 330, protein: 27, confidence: "high" },
+            { name: "Roasted Chana & Sprouts", portion: "0.5 bowl", calories: 120, protein: 8, confidence: "high" },
+            { name: "Kachumber & Mint Chutney", portion: "1 bowl", calories: 70, protein: 3, confidence: "high" }
+          ],
+          hiddenCalories: [
+            "None — super clean tandoor prep! Just watch creamy restaurant marinades."
+          ],
           swaps: [
-            "Swap regular paneer for low-fat malai-free paneer if cutting",
-            "Use homemade pudina-dahi chutney instead of mayo",
-            "Hydrate well — high fiber + protein needs water!"
+            "Use low-fat paneer if cutting aggressively",
+            "Stick to homemade pudina-dahi chutney instead of mayo",
+            "Pair with plenty of water for high fiber + protein digestion"
           ]
         },
         roast: {
           isFood: true,
+          cuisine: "High-Protein Desi Bowl",
+          photoQuality: "Clear",
+          modelUsed: "Demo Plate",
           mealName: "Tandoori Paneer Power Bowl",
           score: 92,
           grade: "S",
           headline: "Oye hoye! Pure gym-bro perfection 🔥",
           verdict: "38g protein ek desi plate mein? Respect bhai, full respect! Na extra tel, na faltu maida — bas clean gains. Aise hi khaate raho, glow-up pakka hai.",
           macros: { calories: 520, protein: 38, carbs: 42, fat: 20, fiber: 12 },
-          items: ["150g Tandoori Paneer Tikka", "Roasted Chana & Sprouts", "Mint Chutney", "Kachumber Salad", "1 Multigrain Roti"],
+          items: [
+            { name: "Tandoori Paneer Tikka", portion: "150g cubes", calories: 330, protein: 27, confidence: "high" },
+            { name: "Roasted Chana & Sprouts", portion: "0.5 bowl", calories: 120, protein: 8, confidence: "high" },
+            { name: "Kachumber & Mint Chutney", portion: "1 bowl", calories: 70, protein: 3, confidence: "high" }
+          ],
+          hiddenCalories: [
+            "Kuch nahi bhai, ekdum clean tandoor prep hai!"
+          ],
           swaps: [
             "Cutting pe ho toh low-fat paneer use kar lena",
             "Mayo bilkul nahi, sirf pudina chutney zindabad",
@@ -411,13 +571,243 @@
       }
     };
 
+    // ================= LIVE IN-APP CAMERA ENGINE =================
+    async function openLiveCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        useNativeCameraFallback();
+        return;
+      }
+
+      const modal = document.getElementById("cameraModal");
+      modal.classList.remove("hidden");
+      await startCameraStream();
+    }
+
+    async function startCameraStream() {
+      stopCameraStream();
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: cameraFacing },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+          },
+          audio: false,
+        });
+
+        const video = document.getElementById("cameraVideo");
+        video.srcObject = cameraStream;
+        await video.play();
+
+        // Check flashlight / torch capability (great for dim restaurant/night photos)
+        const track = cameraStream.getVideoTracks()[0];
+        const caps = track?.getCapabilities ? track.getCapabilities() : {};
+        const torchBtn = document.getElementById("torchBtn");
+        torchOn = false;
+        if (caps.torch) {
+          torchBtn.classList.remove("hidden");
+          torchBtn.textContent = "🔦 Flash";
+        } else {
+          torchBtn.classList.add("hidden");
+        }
+      } catch (err) {
+        console.warn("Live camera unavailable, falling back to native camera:", err);
+        closeLiveCamera();
+        useNativeCameraFallback();
+      }
+    }
+
+    function stopCameraStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((t) => t.stop());
+        cameraStream = null;
+      }
+    }
+
+    function closeLiveCamera() {
+      stopCameraStream();
+      document.getElementById("cameraModal").classList.add("hidden");
+    }
+
+    async function flipCamera() {
+      cameraFacing = cameraFacing === "environment" ? "user" : "environment";
+      await startCameraStream();
+    }
+
+    async function toggleTorch() {
+      if (!cameraStream) return;
+      const track = cameraStream.getVideoTracks()[0];
+      try {
+        torchOn = !torchOn;
+        await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+        document.getElementById("torchBtn").textContent = torchOn ? "⚡ Flash ON" : "🔦 Flash";
+      } catch (_) {}
+    }
+
+    function captureCameraFrame() {
+      const video = document.getElementById("cameraVideo");
+      if (!video.videoWidth || !video.videoHeight) return;
+
+      const tempCanvas = document.createElement("canvas");
+      tempCanvas.width = video.videoWidth;
+      tempCanvas.height = video.videoHeight;
+      tempCanvas.getContext("2d").drawImage(video, 0, 0);
+
+      closeLiveCamera();
+
+      const img = new Image();
+      img.onload = () => processImageForVision(img);
+      img.src = tempCanvas.toDataURL("image/jpeg", 0.95);
+    }
+
+    function useNativeCameraFallback() {
+      document.getElementById("nativeCameraInput").click();
+    }
+
+    // ================= LOW-QUALITY PHOTO AI ENHANCER PIPELINE =================
+    function handleImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      event.target.value = "";
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => processImageForVision(img);
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function processImageForVision(img) {
+      lastSampleKey = null;
+      showingRaw = false;
+
+      // 1. Smart Dimension Scaling: Upscale tiny low-res photos, cap huge photos at 1536px
+      let width = img.width;
+      let height = img.height;
+      const maxDim = 1536;
+      const minDim = 900;
+      const isLowRes = Math.max(width, height) < minDim;
+
+      if (width > maxDim || height > maxDim) {
+        const scale = maxDim / Math.max(width, height);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+      } else if (isLowRes) {
+        const scale = minDim / Math.max(width, height);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, width, height);
+
+      rawDataUrl = canvas.toDataURL("image/jpeg", 0.9);
+
+      // 2. Analyze Brightness & Contrast
+      const imageData = ctx.getImageData(0, 0, width, height);
+      const data = imageData.data;
+      const hist = new Uint32Array(256);
+      let lumaSum = 0;
+      const totalPixels = width * height;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const luma = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+        hist[luma]++;
+        lumaSum += luma;
+      }
+
+      const avgLuma = lumaSum / totalPixels;
+      let lowCut = 0, highCut = 255, acc = 0;
+      for (let i = 0; i < 256; i++) {
+        acc += hist[i];
+        if (acc >= totalPixels * 0.02) { lowCut = i; break; }
+      }
+      acc = 0;
+      for (let i = 255; i >= 0; i--) {
+        acc += hist[i];
+        if (acc >= totalPixels * 0.02) { highCut = i; break; }
+      }
+
+      const isDark = avgLuma < 98;
+      const isFlat = (highCut - lowCut) < 160;
+      const enhancements = [];
+
+      // 3. Adaptive Gamma Lift + Contrast Stretch for dark/dim/washed-out photos
+      if (isDark || isFlat) {
+        const gamma = isDark ? 0.72 : 0.92;
+        const range = Math.max(40, highCut - lowCut);
+        const lut = new Uint8ClampedArray(256);
+        for (let i = 0; i < 256; i++) {
+          let norm = Math.max(0, Math.min(1, (i - lowCut) / range));
+          norm = Math.pow(norm, gamma);
+          lut[i] = Math.round(norm * 255);
+        }
+        for (let i = 0; i < data.length; i += 4) {
+          data[i] = lut[data[i]];
+          data[i + 1] = lut[data[i + 1]];
+          data[i + 2] = lut[data[i + 2]];
+        }
+        if (isDark) enhancements.push("Low-Light Lifted");
+        if (isFlat) enhancements.push("Contrast Boosted");
+      }
+
+      // 4. 3x3 Unsharp-Mask Edge Sharpening (helps Vision AI read blurry textures & grains)
+      const sharpenAmount = isLowRes ? 0.65 : 0.38;
+      const copy = new Uint8ClampedArray(data);
+      const rowStride = width * 4;
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const idx = y * rowStride + x * 4;
+          for (let c = 0; c < 3; c++) {
+            const center = copy[idx + c];
+            const blur =
+              (copy[idx - rowStride + c] +
+               copy[idx + rowStride + c] +
+               copy[idx - 4 + c] +
+               copy[idx + 4 + c]) * 0.25;
+            data[idx + c] = center + (center - blur) * sharpenAmount;
+          }
+        }
+      }
+      enhancements.push(isLowRes ? "Upscaled + Sharpened" : "Sharpened");
+
+      ctx.putImageData(imageData, 0, 0);
+      enhancedDataUrl = canvas.toDataURL("image/jpeg", 0.90);
+      uploadedImageBase64 = enhancedDataUrl.split(",")[1];
+
+      // Update Preview UI
+      const preview = document.getElementById("mealPreview");
+      preview.src = enhancedDataUrl;
+      preview.classList.remove("hidden");
+      document.getElementById("uploadPlaceholder").classList.add("hidden");
+      document.getElementById("scanBtn").disabled = false;
+
+      document.getElementById("enhanceStatusText").textContent = `✨ AI Vision Boost: ${enhancements.join(" • ")}`;
+      document.getElementById("toggleRawBtn").textContent = "View Original";
+      document.getElementById("enhancePill").classList.remove("hidden");
+    }
+
+    function toggleRawEnhanced() {
+      if (!rawDataUrl || !enhancedDataUrl) return;
+      showingRaw = !showingRaw;
+      document.getElementById("mealPreview").src = showingRaw ? rawDataUrl : enhancedDataUrl;
+      document.getElementById("toggleRawBtn").textContent = showingRaw ? "View Enhanced" : "View Original";
+    }
+
     // ================= DAILY QUOTA TRACKER =================
     function getQuotaData() {
       const today = new Date().toISOString().slice(0, 10);
-      const saved = JSON.parse(localStorage.getItem("thaliscore_quota") || "{}");
+      const saved = JSON.parse(localStorage.getItem("thaliscore_quota_v2") || "{}");
       if (saved.date !== today) {
         const fresh = { date: today, used: 0 };
-        localStorage.setItem("thaliscore_quota", JSON.stringify(fresh));
+        localStorage.setItem("thaliscore_quota_v2", JSON.stringify(fresh));
         return fresh;
       }
       return saved;
@@ -426,7 +816,7 @@
     function incrementQuota() {
       const q = getQuotaData();
       q.used += 1;
-      localStorage.setItem("thaliscore_quota", JSON.stringify(q));
+      localStorage.setItem("thaliscore_quota_v2", JSON.stringify(q));
       updateQuotaUI();
     }
 
@@ -438,7 +828,7 @@
 
       if (left === 0) {
         badge.className = "text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
-        showQuotaAlert("You've used all 5 free scans for today. Try Sample Plates below or join Pro!");
+        showQuotaAlert("You've used all free scans for today. Try Sample Plates below or join Pro!");
       }
     }
 
@@ -464,64 +854,32 @@
         laser.classList.add("roast-laser");
       }
 
-      // If viewing a sample meal, instantly switch its tone
       if (lastSampleKey && !document.getElementById("resultsSection").classList.contains("hidden")) {
         renderResults(SAMPLE_MEALS[lastSampleKey][currentMode]);
       }
     }
 
-    // ================= IMAGE UPLOAD + COMPRESSION =================
-    function handleImageUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      lastSampleKey = null;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxDim = 1024;
-          let { width, height } = img;
-          if (width > maxDim || height > maxDim) {
-            if (width > height) {
-              height = Math.round((height * maxDim) / width);
-              width = maxDim;
-            } else {
-              width = Math.round((width * maxDim) / height);
-              height = maxDim;
-            }
-          }
-          const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-
-          uploadedImageDataUrl = canvas.toDataURL("image/jpeg", 0.82);
-          uploadedImageBase64 = uploadedImageDataUrl.split(",")[1];
-
-          const preview = document.getElementById("mealPreview");
-          preview.src = uploadedImageDataUrl;
-          preview.classList.remove("hidden");
-          document.getElementById("uploadPlaceholder").classList.add("hidden");
-          document.getElementById("scanBtn").disabled = false;
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // ================= REAL API SCAN =================
+    // ================= REAL GEMINI 4 API SCAN =================
     async function analyzeUploadedMeal() {
       if (!uploadedImageBase64) return;
 
       const q = getQuotaData();
       if (q.used >= DAILY_FREE_LIMIT) {
-        showQuotaAlert("Daily 5-scan limit reached! Try Sample Plates or join Pro.");
+        showQuotaAlert("Daily scan limit reached! Try Sample Plates or join Pro.");
         return;
       }
 
-      setScanningState(true, currentMode === "roast" ? "Preparing Hinglish roast..." : "Analyzing Indian macros...");
+      const deepScan = document.getElementById("deepScanToggle").checked;
+      const contextHint = document.getElementById("contextHintInput").value || "";
+
+      setScanningState(
+        true,
+        currentMode === "roast"
+          ? "Gemini 4 preparing Hinglish roast..."
+          : deepScan
+          ? "Gemini 4 HD Deep Vision reasoning..."
+          : "Gemini 4 scanning food macros..."
+      );
 
       try {
         const res = await fetch("/.netlify/functions/scan", {
@@ -531,13 +889,15 @@
             imageBase64: uploadedImageBase64,
             mimeType: "image/jpeg",
             mode: currentMode,
+            contextHint,
+            deepScan,
           }),
         });
 
         const data = await res.json();
 
         if (res.status === 429 || data.quotaExceeded) {
-          showQuotaAlert(data.error || "API quota limit hit. Please try again shortly!");
+          showQuotaAlert(data.error || "API quota hit. Retry in 30 seconds!");
           setScanningState(false);
           return;
         }
@@ -549,7 +909,7 @@
         }
 
         if (data.isFood === false) {
-          alert(data.verdict || "That doesn't look like food! Please upload a meal photo.");
+          alert(data.verdict || "No food detected in this photo! Try snapping your plate closer.");
           setScanningState(false);
           return;
         }
@@ -559,12 +919,12 @@
         renderResults(data);
       } catch (err) {
         console.error(err);
-        alert("Network error. Make sure the app is deployed on Netlify with GEMINI_API_KEY set.");
+        alert("Network error. Confirm the site is live on Netlify with GEMINI_API_KEY set.");
         setScanningState(false);
       }
     }
 
-    // ================= SAMPLE PLATE GENERATOR =================
+    // ================= SAMPLE PLATES =================
     function createSamplePreviewDataUrl(key) {
       const s = SAMPLE_MEALS[key];
       const c = document.createElement("canvas");
@@ -579,7 +939,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 800, 600);
 
-      // Decorative plate circle
       ctx.beginPath();
       ctx.arc(400, 275, 165, 0, Math.PI * 2);
       ctx.fillStyle = "rgba(255,255,255,0.07)";
@@ -604,33 +963,29 @@
       return c.toDataURL("image/png");
     }
 
-    function loadSampleMeal(key, skipAnimation = false) {
+    function loadSampleMeal(key) {
       lastSampleKey = key;
-      uploadedImageDataUrl = createSamplePreviewDataUrl(key);
+      enhancedDataUrl = createSamplePreviewDataUrl(key);
+      rawDataUrl = enhancedDataUrl;
       uploadedImageBase64 = null;
 
       const preview = document.getElementById("mealPreview");
-      preview.src = uploadedImageDataUrl;
+      preview.src = enhancedDataUrl;
       preview.classList.remove("hidden");
       document.getElementById("uploadPlaceholder").classList.add("hidden");
+      document.getElementById("enhancePill").classList.add("hidden");
       document.getElementById("scanBtn").disabled = true;
 
-      if (skipAnimation) {
-        renderResults(SAMPLE_MEALS[key][currentMode]);
-        return;
-      }
-
-      setScanningState(true, currentMode === "roast" ? "Scanning desi calories..." : "Calculating ThaliScore...");
+      setScanningState(true, currentMode === "roast" ? "Roasting demo plate..." : "Calculating ThaliScore...");
       setTimeout(() => {
         setScanningState(false);
         renderResults(SAMPLE_MEALS[key][currentMode]);
-      }, 1400);
+      }, 1300);
     }
 
     function setScanningState(isScanning, label = "Scanning...") {
-      const overlay = document.getElementById("scanOverlay");
       document.getElementById("scanStatusText").textContent = label;
-      overlay.classList.toggle("hidden", !isScanning);
+      document.getElementById("scanOverlay").classList.toggle("hidden", !isScanning);
     }
 
     // ================= RENDER RESULTS =================
@@ -641,19 +996,22 @@
 
       const modeTag = document.getElementById("resModeTag");
       if (currentMode === "roast") {
-        modeTag.textContent = "🔥 HINGLISH ROAST MODE";
-        modeTag.className = "inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/30 mb-1.5";
+        modeTag.textContent = "🔥 HINGLISH ROAST";
+        modeTag.className = "text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/30";
       } else {
         modeTag.textContent = "🥗 COACH MODE";
-        modeTag.className = "inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-1.5";
+        modeTag.className = "text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
       }
 
-      document.getElementById("resMealName").textContent = data.mealName;
-      document.getElementById("resHeadline").textContent = data.headline;
-      document.getElementById("verdictBox").textContent = data.verdict;
-      document.getElementById("resGrade").textContent = data.grade;
+      document.getElementById("resModelBadge").textContent = `⚡ ${data.modelUsed || "Gemini 4 Hydrogen"}`;
+      document.getElementById("resCuisineBadge").textContent = data.cuisine || "Mixed Cuisine";
+      document.getElementById("resPhotoQuality").textContent = data.photoQuality ? `Photo: ${data.photoQuality}` : "";
 
-      // Score color + animated ring + count-up
+      document.getElementById("resMealName").textContent = data.mealName || "Analyzed Meal";
+      document.getElementById("resHeadline").textContent = data.headline || "";
+      document.getElementById("verdictBox").textContent = data.verdict || "";
+      document.getElementById("resGrade").textContent = data.grade || "B";
+
       const score = Math.max(0, Math.min(100, Number(data.score) || 0));
       const scoreColor = score >= 80 ? "#10B981" : score >= 60 ? "#F59E0B" : "#EF4444";
       const ring = document.getElementById("scoreRing");
@@ -665,7 +1023,6 @@
       requestAnimationFrame(() => {
         ring.style.strokeDashoffset = circumference - (score / 100) * circumference;
       });
-
       animateNumber("resScore", score, 800);
 
       // Macros
@@ -684,10 +1041,41 @@
       document.getElementById("barCarbs").style.width = `${(cCal / total) * 100}%`;
       document.getElementById("barFat").style.width = `${(fCal / total) * 100}%`;
 
-      // Detected items
+      // Item-by-Item Breakdown
       const itemsEl = document.getElementById("resItems");
-      itemsEl.innerHTML = (data.items || [])
-        .map((item) => `<span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-200">${escapeHtml(item)}</span>`)
+      itemsEl.innerHTML = (data.items || []).map((item) => {
+        if (typeof item === "string") {
+          return `<div class="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200">${escapeHtml(item)}</div>`;
+        }
+        const confColor =
+          item.confidence === "high"
+            ? "bg-emerald-400"
+            : item.confidence === "medium"
+            ? "bg-amber-400"
+            : "bg-orange-400";
+        return `
+          <div class="px-3 py-2 rounded-xl bg-slate-900/75 border border-white/5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full ${confColor} shrink-0"></span>
+                <span class="text-xs font-bold text-white truncate">${escapeHtml(item.name)}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 pl-3">${escapeHtml(item.portion || "")}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-extrabold text-white">${Number(item.calories) || 0} kcal</div>
+              <div class="text-[10px] font-semibold text-emerald-400">${Number(item.protein) || 0}g protein</div>
+            </div>
+          </div>`;
+      }).join("");
+
+      // Hidden Calories
+      const hiddenEl = document.getElementById("resHidden");
+      const hiddenList = Array.isArray(data.hiddenCalories) && data.hiddenCalories.length
+        ? data.hiddenCalories
+        : ["No major hidden calories detected."];
+      hiddenEl.innerHTML = hiddenList
+        .map((h) => `<li class="flex items-start gap-1.5"><span>•</span><span>${escapeHtml(h)}</span></li>`)
         .join("");
 
       // Swaps
@@ -716,7 +1104,7 @@
       }[m]));
     }
 
-    // ================= 1080x1350 INSTAGRAM STORY CARD EXPORTER =================
+    // ================= 1080x1350 STORY CARD EXPORTER =================
     function openStoryCardModal() {
       if (!lastResult) return;
       drawStoryCard(() => {
@@ -743,15 +1131,13 @@
       const ctx = canvas.getContext("2d");
       const W = 1080, H = 1350;
 
-      // Dark futuristic background
       const bg = ctx.createLinearGradient(0, 0, W, H);
-      bg.addColorStop(0, "#07090F");
+      bg.addColorStop(0, "#06080E");
       bg.addColorStop(0.5, "#0F172A");
-      bg.addColorStop(1, "#05070B");
+      bg.addColorStop(1, "#04060A");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // Accent glow
       const accent = lastResult.score >= 80 ? "#10B981" : lastResult.score >= 60 ? "#F59E0B" : "#EF4444";
       const glow = ctx.createRadialGradient(540, 260, 40, 540, 260, 540);
       glow.addColorStop(0, accent + "33");
@@ -760,7 +1146,6 @@
       ctx.fillRect(0, 0, W, H);
 
       const finishDrawing = () => {
-        // Brand Header
         ctx.fillStyle = "#FFFFFF";
         ctx.font = "900 46px Inter, sans-serif";
         ctx.textAlign = "left";
@@ -768,7 +1153,6 @@
         ctx.fillStyle = "#10B981";
         ctx.fillText("AI", 315, 105);
 
-        // Mode pill
         ctx.fillStyle = currentMode === "roast" ? "rgba(249,115,22,0.22)" : "rgba(16,185,129,0.22)";
         roundRect(ctx, 690, 58, 320, 58, 29);
         ctx.fill();
@@ -777,8 +1161,7 @@
         ctx.textAlign = "center";
         ctx.fillText(currentMode === "roast" ? "🔥 HINGLISH ROAST" : "🥗 COACH MODE", 850, 96);
 
-        // Score Badge overlay on photo corner
-        ctx.fillStyle = "rgba(7,9,15,0.88)";
+        ctx.fillStyle = "rgba(6,8,14,0.9)";
         roundRect(ctx, 760, 515, 220, 130, 28);
         ctx.fill();
         ctx.strokeStyle = accent;
@@ -791,9 +1174,8 @@
         ctx.fillText(`${lastResult.score}`, 870, 588);
         ctx.fillStyle = "#CBD5E1";
         ctx.font = "700 22px Inter, sans-serif";
-        ctx.fillText(`THALISCORE • ${lastResult.grade}`, 870, 626);
+        ctx.fillText(`SCORE • ${lastResult.grade}`, 870, 626);
 
-        // Meal Name & Headline
         ctx.textAlign = "left";
         ctx.fillStyle = "#FFFFFF";
         ctx.font = "900 54px Inter, sans-serif";
@@ -803,7 +1185,6 @@
         ctx.font = "700 32px Inter, sans-serif";
         wrapText(ctx, lastResult.headline, 70, 800, 940, 42, 2);
 
-        // Verdict quote
         ctx.fillStyle = "rgba(255,255,255,0.06)";
         roundRect(ctx, 70, 885, 940, 175, 28);
         ctx.fill();
@@ -811,7 +1192,6 @@
         ctx.font = "500 27px Inter, sans-serif";
         wrapText(ctx, lastResult.verdict, 102, 938, 876, 38, 3);
 
-        // Macros Strip
         const m = lastResult.macros;
         const boxes = [
           { label: "CALORIES", val: `${m.calories}`, color: "#FFFFFF" },
@@ -833,17 +1213,16 @@
           ctx.fillText(b.label, x + 110, 1200);
         });
 
-        // Footer CTA
         ctx.fillStyle = "#64748B";
         ctx.font = "700 24px Inter, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("Scan your Indian plate free at ThaliScore AI", 540, 1295);
+        ctx.fillText("Scanned with ThaliScore AI Ultra • Gemini 4 HD Vision", 540, 1295);
 
         callback();
       };
 
-      // Draw Meal Image clipped in rounded rect
-      if (uploadedImageDataUrl) {
+      const cardPhoto = rawDataUrl || enhancedDataUrl;
+      if (cardPhoto) {
         const img = new Image();
         img.onload = () => {
           ctx.save();
@@ -856,7 +1235,7 @@
           ctx.restore();
           finishDrawing();
         };
-        img.src = uploadedImageDataUrl;
+        img.src = cardPhoto;
       } else {
         finishDrawing();
       }
@@ -907,36 +1286,33 @@
         document.getElementById("reelProgress").style.width = `${pct}%`;
       };
 
-      // 0s: Switch to Hinglish Roast & load Chole Bhature
       setStage("0-3s: Switching to Hinglish Roast Mode 🔥", 15);
       setMode("roast");
       lastSampleKey = "chole";
-      uploadedImageDataUrl = createSamplePreviewDataUrl("chole");
+      enhancedDataUrl = createSamplePreviewDataUrl("chole");
+      rawDataUrl = enhancedDataUrl;
       const preview = document.getElementById("mealPreview");
-      preview.src = uploadedImageDataUrl;
+      preview.src = enhancedDataUrl;
       preview.classList.remove("hidden");
       document.getElementById("uploadPlaceholder").classList.add("hidden");
+      document.getElementById("enhancePill").classList.add("hidden");
 
-      // 2.5s: Start laser scan animation
       reelTimers.push(setTimeout(() => {
-        setStage("3-6s: AI Scanning Desi Plate...", 40);
+        setStage("3-6s: Gemini 4 HD Vision Scanning...", 42);
         setScanningState(true, "Roasting Chole Bhature...");
       }, 2500));
 
-      // 6s: Reveal ThaliScore + Roast + Macros
       reelTimers.push(setTimeout(() => {
-        setStage("6-11s: Revealing Score & Hinglish Roast!", 72);
+        setStage("6-11s: Revealing Score, Items & Hidden Calories!", 75);
         setScanningState(false);
         renderResults(SAMPLE_MEALS.chole.roast);
       }, 6000));
 
-      // 11s: Pop open 1080x1350 Instagram Story Card
       reelTimers.push(setTimeout(() => {
         setStage("11-15s: 1080×1350 Story Card Ready! 📲", 100);
         openStoryCardModal();
       }, 11000));
 
-      // 15.5s: Auto-finish banner
       reelTimers.push(setTimeout(() => {
         document.getElementById("reelDemoBar").classList.add("hidden");
       }, 15500));
@@ -965,7 +1341,6 @@
       document.getElementById("waitlistSuccess").classList.remove("hidden");
     });
 
-    // Init
     updateQuotaUI();
   </script>
 </body>
