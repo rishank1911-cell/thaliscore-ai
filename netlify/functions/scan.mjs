@@ -24,7 +24,8 @@ function checkRateLimit(ip) {
 }
 
 async function callGeminiModel({ apiKey, model, prompt, imageBase64, mimeType, deepScan, useAdvancedConfig }) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const baseUrl = (process.env.GOOGLE_GEMINI_BASE_URL || "https://generativelanguage.googleapis.com").replace(/\/+$/, "");
+  const url = `${baseUrl}/v1beta/models/${model}:generateContent`;
 
   const generationConfig = {
     responseMimeType: "application/json",
@@ -50,7 +51,7 @@ async function callGeminiModel({ apiKey, model, prompt, imageBase64, mimeType, d
     const res = await fetch(url, {
       method: "POST",
       signal: controller.signal,
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
         contents: [
           {
@@ -83,7 +84,7 @@ async function callGeminiModel({ apiKey, model, prompt, imageBase64, mimeType, d
   }
 }
 
-exports.handler = async (event) => {
+export default async (req, context) => {
   const headers = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers": "Content-Type",
@@ -91,38 +92,31 @@ exports.handler = async (event) => {
     "Content-Type": "application/json",
   };
 
-  if (event.httpMethod === "OPTIONS") {
-    return { statusCode: 204, headers, body: "" };
+  const respond = (status, payload) =>
+    new Response(payload === null ? null : JSON.stringify(payload), { status, headers });
+
+  if (req.method === "OPTIONS") {
+    return respond(204, null);
   }
 
-  if (event.httpMethod !== "POST") {
-    return { statusCode: 405, headers, body: JSON.stringify({ error: "Method Not Allowed" }) };
+  if (req.method !== "POST") {
+    return respond(405, { error: "Method Not Allowed" });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return {
-      statusCode: 500,
-      headers,
-      body: JSON.stringify({ error: "Server missing GEMINI_API_KEY environment variable." }),
-    };
-  }
 
   const clientIp =
-    event.headers["x-nf-client-connection-ip"] ||
-    (event.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
+    context?.ip ||
+    req.headers.get("x-nf-client-connection-ip") ||
+    (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() ||
     "unknown";
 
   const rate = checkRateLimit(clientIp);
   if (!rate.allowed) {
-    return {
-      statusCode: 429,
-      headers,
-      body: JSON.stringify({
+    return respond(429, {
         error: "Daily server scan limit reached for your network. Try again tomorrow or join Pro!",
         quotaExceeded: true,
-      }),
-    };
+      });
   }
 
   try {
@@ -132,10 +126,10 @@ exports.handler = async (event) => {
       mode = "coach",
       contextHint = "",
       deepScan = true,
-    } = JSON.parse(event.body || "{}");
+    } = JSON.parse((await req.text()) || "{}");
 
     if (!imageBase64) {
-      return { statusCode: 400, headers, body: JSON.stringify({ error: "No meal image provided." }) };
+      return respond(400, { error: "No meal image provided." });
     }
 
     const toneInstruction =
@@ -248,16 +242,12 @@ Scoring scale: 85-100 (S/A: high protein, whole foods, controlled oil/sugar), 65
     }
 
     if (!finalResponse) {
-      return {
-        statusCode: hitRateLimit ? 429 : 502,
-        headers,
-        body: JSON.stringify({
+      return respond(hitRateLimit ? 429 : 502, {
           error: hitRateLimit
             ? "AI servers are busy (API quota hit). Try a Sample Plate or retry in 30 seconds!"
             : "Could not analyze image right now. Please try again.",
           quotaExceeded: hitRateLimit,
-        }),
-      };
+      });
     }
 
     // Safely extract non-thought text parts (important for Gemini 4 reasoning models)
@@ -282,21 +272,13 @@ Scoring scale: 85-100 (S/A: high protein, whole foods, controlled oil/sugar), 65
       .replace("gemini-3.8-flash", "Gemini 3.8 Flash")
       .replace("gemini-3.6-flash", "Gemini 3.6 Flash");
 
-    return {
-      statusCode: 200,
-      headers,
-      body: JSON.stringify({
+    return respond(200, {
         ...parsed,
         modelUsed: friendlyModelName,
         serverRemaining: rate.remaining,
-      }),
-    };
+      });
   } catch (err) {
     console.error("Scan function error:", err);
-    return {
-      statusCode: 500,
-      headers,
-      body: JSON.stringify({ error: "Something went wrong analyzing your meal. Please retry!" }),
-    };
+    return respond(500, { error: "Something went wrong analyzing your meal. Please retry!" });
   }
 };
